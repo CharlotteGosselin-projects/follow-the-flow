@@ -1,5 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { test, expect, openWith, stored, answerDialogs, STORAGE_KEY } from './fixtures.ts';
+import { test, expect, openWith, openTab, stored, answerDialogs, STORAGE_KEY } from './fixtures.ts';
 import { TODAY, quiet } from '../fixtures/states.ts';
 
 test('export writes a version 5 backup and resets the reminder', async ({ page }) => {
@@ -40,7 +40,9 @@ test('import merges a backup into the current data', async ({ page }, info) => {
     }),
   );
   answerDialogs(page, [true]);
+  await openTab(page, 'data');
   await page.locator('#import').setInputFiles(path);
+  await openTab(page, 'today');
   await expect(page.locator('#summary')).toContainText('Cycle day');
   const data = (await stored(page)).data;
   expect(data.days).toEqual(['2026-10-01']);
@@ -52,6 +54,7 @@ test('import merges a backup into the current data', async ({ page }, info) => {
 test('a passphrase encrypts the data and locks the app', async ({ page }) => {
   await openWith(page, { ...quiet, days: ['2026-10-01'] });
   answerDialogs(page, ['correct horse', 'correct horse']);
+  await openTab(page, 'data');
   await page.locator('#set-pass').click();
   await expect(page.locator('#lock-now')).toBeVisible();
   const raw = await stored(page);
@@ -67,6 +70,7 @@ test('a passphrase encrypts the data and locks the app', async ({ page }) => {
   await page.getByRole('button', { name: 'Unlock' }).click();
   await expect(page.locator('#summary')).toContainText('Cycle day');
 
+  await openTab(page, 'data');
   await page.locator('#lock-now').click();
   await expect(page.locator('#lock')).toBeVisible();
   await expect(page.locator('#app')).toBeHidden();
@@ -75,7 +79,9 @@ test('a passphrase encrypts the data and locks the app', async ({ page }) => {
 test('delete all data wipes storage', async ({ page }) => {
   await openWith(page, { ...quiet, days: ['2026-10-01'] });
   answerDialogs(page, [true]);
+  await openTab(page, 'data');
   await page.locator('#wipe').click();
+  await openTab(page, 'today');
   await expect(page.locator('#summary')).toContainText('Welcome');
   expect(await page.evaluate((k) => localStorage.getItem(k), STORAGE_KEY)).toBeNull();
 });

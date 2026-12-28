@@ -42,6 +42,11 @@ export async function openWith(page: Page, state: StoredState) {
   await page.goto('./');
 }
 
+// Switch section with the bar at the bottom.
+export async function openTab(page: Page, tab: 'today' | 'calendar' | 'patterns' | 'recap' | 'data') {
+  await page.locator(`#tab-${tab}`).click();
+}
+
 export async function stored(page: Page) {
   return page.evaluate((key) => JSON.parse(localStorage.getItem(key) || 'null'), STORAGE_KEY);
 }

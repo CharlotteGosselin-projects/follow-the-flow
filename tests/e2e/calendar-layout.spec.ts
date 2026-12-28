@@ -1,4 +1,4 @@
-import { test, expect, openWith } from './fixtures.ts';
+import { test, expect, openWith, openTab } from './fixtures.ts';
 import { quiet } from '../fixtures/states.ts';
 
 // Days holding several moods and a sleep marker must not shift or widen their column.
@@ -14,6 +14,7 @@ test('calendar stays aligned on a narrow phone', async ({ page }) => {
     },
     sleep: { '2026-10-03': 'insomnia' },
   });
+  await openTab(page, 'calendar');
   const cells = await page.locator('#calendar button.cell').evaluateAll((cs) =>
     cs.slice(0, 7).map((c) => ({
       width: Math.round(c.getBoundingClientRect().width),

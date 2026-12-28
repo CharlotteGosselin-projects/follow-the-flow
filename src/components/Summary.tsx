@@ -8,7 +8,13 @@ import { Card } from './ui/Card.tsx';
 import { Note } from './ui/Text.tsx';
 
 /** Where you are in your cycle and when the next period is due. */
-export function Summary({ onTogglePeriod }: { onTogglePeriod: (d: string) => void }) {
+export function Summary({
+  onTogglePeriod,
+  onCalendar,
+}: {
+  onTogglePeriod: (d: string) => void;
+  onCalendar: () => void;
+}) {
   const { state, today, analysis: a } = useStore();
 
   if (!a.last || !a.nextStart) {
@@ -16,8 +22,11 @@ export function Summary({ onTogglePeriod }: { onTogglePeriod: (d: string) => voi
       <Card id="summary">
         <h2>Welcome</h2>
         <p>
-          Tap the days of your last period on the calendar below to start. Predictions improve as you log more
-          cycles.
+          Tap the days of your last period on the{' '}
+          <button type="button" className="text-accent underline" onClick={onCalendar}>
+            calendar
+          </button>{' '}
+          to start. Predictions improve as you log more cycles.
         </p>
       </Card>
     );
