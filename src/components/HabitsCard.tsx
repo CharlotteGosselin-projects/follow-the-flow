@@ -20,7 +20,6 @@ export function HabitsCard() {
       </Note>
       <HabitPicker id="habit-today" day={today} />
       <HabitSettings />
-      <HabitLinks />
     </Card>
   );
 }
@@ -105,6 +104,15 @@ function HabitSettings() {
 }
 
 /** What affects sleep and mood: unlocks after ~2 months of habit logging. */
+export function HabitLinksCard() {
+  return (
+    <Card>
+      <h2>Habits</h2>
+      <HabitLinks />
+    </Card>
+  );
+}
+
 function HabitLinks() {
   const { state, today, analysis } = useStore();
   const f = habitInsights(state, analysis, today);

@@ -1,12 +1,15 @@
-import { test, expect, openWith, calendarDay, stored } from './fixtures.ts';
+import { test, expect, openWith, openTab, calendarDay, stored } from './fixtures.ts';
 import { quiet } from '../fixtures/states.ts';
 
 test('marking today starts a cycle and predicts the next one', async ({ page }) => {
   await openWith(page, quiet);
+  await openTab(page, 'calendar');
   await calendarDay(page, 20).click();
+  await openTab(page, 'today');
   await expect(page.locator('#summary .big')).toHaveText('Period · day 1');
   await expect(page.getByRole('button', { name: 'Unmark today' })).toBeVisible();
   await expect(page.locator('#summary')).toContainText('Using a default 28-day cycle');
+  await openTab(page, 'calendar');
   await expect(calendarDay(page, 20)).toHaveClass(/period/);
   expect((await stored(page)).data.days).toEqual(['2026-10-20']);
   await page.locator('#next').click();
@@ -37,6 +40,7 @@ test('marked days group into periods and give averages', async ({ page }) => {
   await expect(page.locator('#summary')).toContainText('Avg. cycle28 days');
   await expect(page.locator('#summary')).toContainText('Avg. period4 days');
   await expect(page.locator('#summary .big')).toHaveText('8 days until next period');
+  await openTab(page, 'calendar');
   await expect(page.locator('#history tr')).toHaveCount(4);
   await expect(page.locator('#history tr').nth(1)).toContainText('Sep 30, 2026');
   // Ovulation 14 days before the 28 Oct prediction: 14 Oct; fertile window 9–15 Oct.
@@ -47,6 +51,7 @@ test('marked days group into periods and give averages', async ({ page }) => {
 
 test('tapping a calendar day in period mode toggles it', async ({ page }) => {
   await openWith(page, quiet);
+  await openTab(page, 'calendar');
   await calendarDay(page, 12).click();
   await expect(calendarDay(page, 12)).toHaveClass(/period/);
   await calendarDay(page, 12).click();

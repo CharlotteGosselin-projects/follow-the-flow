@@ -7,6 +7,18 @@ import { Card } from './ui/Card.tsx';
 import { Note, Unlocking } from './ui/Text.tsx';
 
 export function MoodCard() {
+  const { today } = useStore();
+  return (
+    <Card>
+      <h2>Mood</h2>
+      <Note>How do you feel today? Pick as many as you like.</Note>
+      <MoodPicker id="mood-today" day={today} />
+    </Card>
+  );
+}
+
+/** Likely moods for the next 7 days. */
+export function MoodForecastCard() {
   const { state, today, analysis } = useStore();
   const f = moodForecast(state.moods, analysis, today);
 
@@ -59,10 +71,7 @@ export function MoodCard() {
 
   return (
     <Card>
-      <h2>Mood</h2>
-      <Note>How do you feel today? Pick as many as you like.</Note>
-      <MoodPicker id="mood-today" day={today} />
-      <h3>Next 7 days</h3>
+      <h2>Mood: next 7 days</h2>
       <div id="forecast">{forecast}</div>
     </Card>
   );

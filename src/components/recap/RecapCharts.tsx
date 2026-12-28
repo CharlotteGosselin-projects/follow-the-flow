@@ -109,8 +109,7 @@ export function RecapCharts({ month }: { month: string }) {
       />
       {!lines.length ? (
         <Note>
-          Nothing to chart for {scope} yet. Log alcohol, meetings, caffeine, sleep and more from the Habits
-          and Sleep cards.
+          Nothing to chart for {scope} yet. Log alcohol, meetings, caffeine, sleep and more on the Today tab.
         </Note>
       ) : (
         <>

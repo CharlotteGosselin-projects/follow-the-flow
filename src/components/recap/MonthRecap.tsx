@@ -15,7 +15,7 @@ const longDay = { weekday: 'short', day: 'numeric', month: 'short' } as const;
 
 /**
  * A summary of the month shown in the calendar, live while it's still going. Its own arrows
- * move the calendar too, so you can browse past months without scrolling back up.
+ * move the calendar too, so both stay on the same month.
  */
 export function MonthRecap({ month, onMonth }: { month: string; onMonth: (m: string) => void }) {
   const { state, today, analysis } = useStore();
@@ -169,8 +169,8 @@ function HappenedSection({ s }: { s: MonthStats }) {
   if (!s.habitDays) {
     return (
       <Note>
-        Nothing logged this month. Tap a day in “Mood, sleep &amp; habits” mode to add what happened, like
-        being sick.
+        Nothing logged this month. On the calendar, tap a day in “Mood, sleep &amp; habits” mode to add what
+        happened, like being sick.
       </Note>
     );
   }

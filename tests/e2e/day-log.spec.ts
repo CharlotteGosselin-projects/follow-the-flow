@@ -1,4 +1,4 @@
-import { test, expect, openWith, calendarDay, stored } from './fixtures.ts';
+import { test, expect, openWith, openTab, calendarDay, stored } from './fixtures.ts';
 import { quiet } from '../fixtures/states.ts';
 
 test('several moods can be picked for today', async ({ page }) => {
@@ -14,6 +14,7 @@ test('several moods can be picked for today', async ({ page }) => {
 
 test('a past day is logged from the calendar dialog, then cleared', async ({ page }) => {
   await openWith(page, quiet);
+  await openTab(page, 'calendar');
   await page.locator('#mode-mood').click();
   await calendarDay(page, 15).click();
   const dialog = page.locator('#mood-dialog');
@@ -51,6 +52,7 @@ test('a past day is logged from the calendar dialog, then cleared', async ({ pag
 
 test('future days cannot be logged', async ({ page }) => {
   await openWith(page, quiet);
+  await openTab(page, 'calendar');
   await page.locator('#mode-mood').click();
   page.once('dialog', (d) => d.accept());
   await calendarDay(page, 25).click();

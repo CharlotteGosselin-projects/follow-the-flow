@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { markExported, togglePeriodDay } from './lib/actions.ts';
 import { backupFileName, toBackup } from './lib/backup.ts';
 import { startOfMonth } from './lib/dates.ts';
@@ -7,14 +7,15 @@ import { useGate, useStore } from './store/AppStore.tsx';
 import { Calendar, type TapMode } from './components/Calendar.tsx';
 import { DataCard } from './components/DataCard.tsx';
 import { DayDialog } from './components/DayDialog.tsx';
-import { HabitsCard } from './components/HabitsCard.tsx';
+import { HabitLinksCard, HabitsCard } from './components/HabitsCard.tsx';
 import { History } from './components/History.tsx';
 import { LockScreen } from './components/LockScreen.tsx';
-import { MoodCard } from './components/MoodCard.tsx';
+import { MoodCard, MoodForecastCard } from './components/MoodCard.tsx';
 import { MonthRecap } from './components/recap/MonthRecap.tsx';
 import { Reminder } from './components/Reminder.tsx';
-import { SleepCard } from './components/SleepCard.tsx';
+import { SleepCard, SleepPatternCard } from './components/SleepCard.tsx';
 import { Summary } from './components/Summary.tsx';
+import { Tabs, type Tab } from './components/Tabs.tsx';
 
 export function App() {
   const { locked } = useGate();
@@ -23,9 +24,16 @@ export function App() {
 
 function Tracker() {
   const { state, today, update } = useStore();
+  const [tab, setTab] = useState<Tab>('today');
   const [month, setMonth] = useState(() => startOfMonth(today));
   const [mode, setMode] = useState<TapMode>('period');
   const [dialogDay, setDialogDay] = useState<IsoDate | null>(null);
+
+  // Each section starts at its top. (Braces matter: newer browsers return a promise here, which
+  // React would take for a cleanup function.)
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [tab]);
 
   function togglePeriod(d: IsoDate) {
     if (d > today && !state.days.includes(d) && !confirm('Mark a future day as a period day?')) return;
@@ -50,7 +58,7 @@ function Tracker() {
   }
 
   return (
-    <main id="app" className="mx-auto max-w-[560px] p-4">
+    <main id="app" className="mx-auto max-w-[560px] p-4 pb-[calc(5rem+env(safe-area-inset-bottom))]">
       <header className="mt-1 mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1>Follow the Flow</h1>
         <span
@@ -60,25 +68,41 @@ function Tracker() {
           🔒 Offline · nothing sent
         </span>
       </header>
-      <Reminder onExport={exportBackup} />
-      <Summary onTogglePeriod={togglePeriod} />
-      <MoodCard />
-      <SleepCard />
-      <HabitsCard />
-      <Calendar
-        month={month}
-        onMonth={setMonth}
-        mode={mode}
-        onMode={setMode}
-        onTapDay={(d) => (mode === 'period' ? togglePeriod(d) : openDay(d))}
-      />
-      <MonthRecap month={month} onMonth={setMonth} />
-      <History />
-      <DataCard onExport={exportBackup} />
+      {tab === 'today' && (
+        <>
+          <Reminder onExport={exportBackup} />
+          <Summary onTogglePeriod={togglePeriod} onCalendar={() => setTab('calendar')} />
+          <MoodCard />
+          <SleepCard />
+          <HabitsCard />
+        </>
+      )}
+      {tab === 'calendar' && (
+        <>
+          <Calendar
+            month={month}
+            onMonth={setMonth}
+            mode={mode}
+            onMode={setMode}
+            onTapDay={(d) => (mode === 'period' ? togglePeriod(d) : openDay(d))}
+          />
+          <History />
+        </>
+      )}
+      {tab === 'patterns' && (
+        <>
+          <MoodForecastCard />
+          <SleepPatternCard />
+          <HabitLinksCard />
+        </>
+      )}
+      {tab === 'recap' && <MonthRecap month={month} onMonth={setMonth} />}
+      {tab === 'data' && <DataCard onExport={exportBackup} />}
       <footer className="pt-2 pb-6 text-center text-[.85rem] text-muted">
         Predictions are estimates based on your past cycles. They are not medical advice or contraception.
       </footer>
       <DayDialog day={dialogDay} onClose={() => setDialogDay(null)} />
+      <Tabs tab={tab} onTab={setTab} />
     </main>
   );
 }

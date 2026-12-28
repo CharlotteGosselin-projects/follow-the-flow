@@ -9,6 +9,20 @@ import { Card } from './ui/Card.tsx';
 import { Note, Unlocking } from './ui/Text.tsx';
 
 export function SleepCard() {
+  const { today } = useStore();
+  return (
+    <Card>
+      <h2>Sleep</h2>
+      <Note>
+        How did you sleep last night? Only log the bad nights: nights you don&apos;t log count as normal.
+      </Note>
+      <SleepPicker id="sleep-today" day={today} />
+    </Card>
+  );
+}
+
+/** Recent bad nights and where in the cycle they tend to fall. */
+export function SleepPatternCard() {
   const { state, today, analysis: a } = useStore();
   const recent = Object.entries(state.sleep).filter(([d]) => d <= today && diffDays(d, today) < 30);
   const insomnia = recent.filter(([, v]) => v === 'insomnia').length;
@@ -76,10 +90,6 @@ export function SleepCard() {
   return (
     <Card>
       <h2>Sleep</h2>
-      <Note>
-        How did you sleep last night? Only log the bad nights: nights you don&apos;t log count as normal.
-      </Note>
-      <SleepPicker id="sleep-today" day={today} />
       <div id="sleep-stats">
         <h3>Last 30 days</h3>
         <p>
